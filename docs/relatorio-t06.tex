@@ -1,0 +1,256 @@
+% Compilar com pdfLaTeX (duas vezes) ou latexmk -pdf relatorio-t06.tex.
+% Editar os campos abaixo e substituir as secções provisórias pelo trabalho realizado.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{azul}{HTML}{183B56}
+\definecolor{cinza}{HTML}{52616B}
+\definecolor{claro}{HTML}{EDF2F5}
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul,pdftitle={T06 - Empresa de aluguer de automoveis},pdfsubject={UC00602 - Modelar Bases de Dados Relacionais}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=*,nosep,topsep=4pt}
+\setlist[enumerate]{leftmargin=*,nosep,topsep=4pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\autor}{Filipe Almeida} % Acrescentar coautor, se aplicável.
+\newcommand{\formadora}{Ana Paula Gomes de Sousa Pinto Guimarães}
+\newcommand{\entrega}{11 de janeiro de 2027}
+\newcommand{\versao}{0.1 -- versão de trabalho}
+\newcommand{\pendente}[1]{\par\smallskip\noindent\colorbox{claro}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textcolor{azul}{\textbf{A desenvolver:}} #1}}\par\smallskip}
+\newcommand{\diagramaEA}{../diagramas/diagrama-ea.pdf} % Alterar o caminho se necessário.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{azul}{UC00602 | T06 -- Rent-a-Car}}
+\fancyhead[R]{\small\textcolor{cinza}{Relatório de projeto}}
+\fancyfoot[L]{\small\textcolor{cinza}{CET TPSI | \versao}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+{\large\color{azul}\textbf{CET -- Tecnologias e Programação\\ de Sistemas de Informação}}\par
+\vspace{0.3cm}
+{\normalsize UC00602 -- Modelar Bases de Dados Relacionais}\par
+\vspace{0.6cm}
+{\color{azul}\rule{\linewidth}{1.5pt}}\par
+\vspace{2.1cm}
+{\large\color{cinza}\textbf{TRABALHO PRÁTICO | T06}}\par
+\vspace{0.4cm}
+{\Huge\bfseries\color{azul} Empresa de Aluguer\\ de Automóveis}\par
+\vspace{0.6cm}
+{\Large Projeto de uma base de dados relacional}\par
+\vspace{0.4cm}
+{\large Relatório de desenvolvimento}\par
+\vfill
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}p{3.3cm}Y@{}}
+\textbf{Autor(es)} & \autor \\
+\textbf{Formadora} & \formadora \\
+\textbf{Entrega} & \entrega{} (Moodle) \\
+\textbf{Avaliação} & Trabalho prático (100\%) \\
+\textbf{Versão} & \versao \\
+\end{tabularx}\par
+\vspace{0.7cm}
+{\color{azul}\rule{\linewidth}{1pt}}\par
+{\small\color{cinza} Centro de Emprego e Formação Profissional de Vila Nova de Gaia}
+\end{titlepage}
+\pagenumbering{arabic}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\vspace{0.7cm}
+\section*{Estado do documento}
+Este relatório acompanha o desenvolvimento do projeto. Nesta versão estão definidos o tema, o objetivo, os requisitos iniciais propostos e a estrutura do trabalho. Os modelos, as regras de negócio definitivas e a validação serão preenchidos com as decisões efetivamente tomadas durante o projeto. As caixas de trabalho a desenvolver devem ser substituídas antes da entrega final.
+\clearpage
+\section{Introdução e objetivos}
+O presente trabalho tem como finalidade projetar uma base de dados relacional para uma empresa de aluguer de automóveis. O tema T06 estabelece como âmbito a gestão da frota automóvel, dos clientes e dos alugueres (\cite{enunciado}).
+
+Pretende-se organizar a informação necessária às operações da empresa, reduzir a redundância desnecessária e assegurar a consistência dos dados. O projeto parte da descrição do problema, desenvolve um modelo concetual Entidade-Associação (EA), procede ao seu mapeamento para o modelo relacional e analisa a normalização das relações.
+
+O relatório documenta as fases, as opções tomadas, as dependências entre tarefas, as funcionalidades, as limitações e a estimativa de esforço, de modo a fundamentar a defesa do trabalho.
+\subsection{Âmbito e metodologia}
+A proposta concentra-se nas três áreas indicadas no enunciado. Funcionalidades como reservas, pagamentos, manutenção e agências poderão ser consideradas apenas se forem justificadas. A implementação física em SQL e a criação de uma aplicação não são explicitamente exigidas no enunciado.
+
+A distinção entre o modelo concetual, lógico e físico segue os apontamentos de introdução às bases de dados (\cite{intro}, p. 20). O modelo concetual descreve o minimundo sem depender de um SGBD. O modelo lógico representa a estrutura relacional; a implementação física fica fora do âmbito inicial.
+\section{Levantamento de requisitos}
+\subsection{Requisitos funcionais iniciais}
+As seguintes funcionalidades são propostas de partida, a validar através da descrição do funcionamento da empresa.
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Código} & \textbf{Requisito proposto} \\\midrule
+RF01 & Registar e consultar os clientes. \\
+RF02 & Registar e consultar os veículos da frota. \\
+RF03 & Registar os alugueres, associando um cliente a um veículo. \\
+RF04 & Consultar a disponibilidade dos veículos num período. \\
+RF05 & Registar a devolução e consultar o histórico de alugueres. \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Descrever como ocorre um aluguer, desde o pedido até à devolução, e determinar quais os dados indispensáveis. Confirmar também se existe reserva prévia.}
+\clearpage
+\section{Regras de negócio}
+As regras de negócio traduzem as restrições de funcionamento da empresa. Servirão de fundamento às associações, às cardinalidades e às restrições de integridade do modelo.
+\subsection{Hipóteses iniciais a validar}
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Código} & \textbf{Hipótese de funcionamento} \\\midrule
+RN01 & Cada aluguer está associado a um cliente e a um veículo. \\
+RN02 & Um cliente pode efetuar vários alugueres ao longo do tempo. \\
+RN03 & Um veículo pode ser alugado várias vezes, em períodos não sobrepostos. \\
+RN04 & A data de fim prevista deve ser posterior à data de início. \\
+RN05 & Cada veículo possui uma identificação única na frota. \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Confirmar as hipóteses, decidir como tratar cancelamentos, atrasos e disponibilidade, e acrescentar as regras necessárias. Não confundir uma hipótese com uma regra já aprovada.}
+\section{Entidades, atributos e chaves}
+De acordo com os apontamentos do diagrama ER (\cite{er}, pp. 5--13), as entidades representam objetos distinguíveis e os atributos descrevem as suas propriedades. A chave primária é selecionada entre as chaves candidatas.
+\subsection{Inventário inicial de entidades}
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Entidade candidata} & \textbf{Informação que representa} \\\midrule
+Cliente & Pessoa ou organização que efetua um aluguer. \\
+Veículo & Automóvel pertencente à frota de aluguer. \\
+Aluguer & Ocorrência de aluguer de um veículo por um cliente. \\
+\bottomrule
+\end{tabularx}\par
+A representação de Aluguer como entidade é uma hipótese de modelação que permite distinguir diferentes alugueres entre o mesmo cliente e veículo. A decisão será justificada no modelo definitivo.
+\subsection{Dicionário de atributos}
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+\toprule
+\textbf{Entidade} & \textbf{Atributo} & \textbf{Domínio / tipo conceptual} & \textbf{Classificação / chave} \\\midrule
+A preencher & A preencher & A preencher & A preencher \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Identificar os atributos simples ou compostos, monovalorados ou multivalorados, armazenados ou derivados. Identificar chaves candidatas, chave primária e valores nulos permitidos. Avaliar se existem entidades fracas, sem as introduzir artificialmente.}
+\clearpage
+\section{Associações e cardinalidades}
+Uma associação representa a ligação entre entidades. O grau indica quantos conjuntos de entidades participam; a cardinalidade e a participação traduzem os limites e a obrigatoriedade das ligações (\cite{er}, pp. 14--31).
+\subsection{Quadro de análise das associações}
+Para cada associação, serão analisados o nome, o grau, a cardinalidade máxima e a participação mínima de cada entidade, em função das regras de negócio.
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+\toprule
+\textbf{Entidades} & \textbf{Associação} & \textbf{Grau / cardinalidade} & \textbf{Participação} \\\midrule
+A preencher & A preencher & A preencher & A preencher \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Responder às perguntas nos dois sentidos: quantos alugueres pode ter um cliente? Quantos clientes pode ter um aluguer? Repetir para as restantes associações e determinar se a participação é total ou parcial.}
+\section{Diagrama Entidade-Associação}
+O modelo concetual será desenhado de acordo com os exemplos da formadora, na notação de Chen: retângulos para entidades, elipses para atributos, losangos para associações e indicação das cardinalidades. As chaves são sublinhadas. A participação total é representada por linha dupla; caso existam entidades fracas, aplica-se a notação correspondente (\cite{er}, pp. 16, 25--37).
+\begin{figure}[h!]
+\centering
+\IfFileExists{\diagramaEA}{\includegraphics[width=\linewidth,height=7cm,keepaspectratio]{\diagramaEA}}{\fcolorbox{cinza}{claro}{\parbox[c][5cm][c]{0.88\linewidth}{\centering\textcolor{azul}{\textbf{Diagrama EA -- por desenvolver}}\\[6pt]\small Criar no Draw.io, exportar para PDF e inserir neste local.}}}
+\caption{Diagrama concetual da empresa de aluguer de automóveis (a elaborar).}
+\end{figure}
+\pendente{Construir o diagrama após validar as regras e os atributos. Conferir as cardinalidades, a participação e as chaves antes de passar ao modelo lógico.}
+\clearpage
+\section{Mapeamento para o modelo relacional}
+O modelo relacional organiza os dados em relações (tabelas), com atributos (colunas) e tuplos (linhas). Cada relação deve ter um nome distinto, atributos com domínios definidos e tuplos distintos (\cite{relacional}, pp. 3--11).
+\subsection{Esquema relacional}
+O esquema será obtido a partir do diagrama EA validado, registando as chaves primárias, chaves externas, domínios e restrições. As regras específicas de mapeamento serão confirmadas com os apontamentos da aula correspondentes.
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+\toprule
+\textbf{Relação} & \textbf{Atributos} & \textbf{Chave primária} & \textbf{Chaves externas} \\\midrule
+A preencher & A preencher & A preencher & A preencher \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Mapear cada entidade e associação, justificar a colocação das chaves externas e verificar se é necessário criar relações adicionais. Apresentar o esquema completo com as chaves primárias sublinhadas, conforme os exemplos das páginas 13 e 14 do PDF do modelo relacional.}
+\subsection{Restrições de integridade}
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}Y@{}}
+\toprule
+\textbf{Restrição} & \textbf{Verificação a efetuar} \\\midrule
+Integridade de domínio & Confirmar que os valores respeitam o domínio de cada atributo. \\
+Integridade de chave & Confirmar que os valores das chaves candidatas identificam univocamente os tuplos. \\
+Integridade de entidade & Confirmar que nenhum componente de uma chave primária admite valor nulo. \\
+Integridade referencial & Confirmar que as chaves externas referenciam valores existentes, ou admitem valor nulo quando a regra o permite. \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Aplicar as restrições ao esquema final e indicar como as regras de datas e de não sobreposição poderão ser asseguradas numa eventual implementação. Não assumir que uma chave externa resolve todas as regras de negócio.}
+\clearpage
+\section{Normalização e validação}
+A normalização é uma etapa exigida no enunciado, destinada a reduzir redundâncias desnecessárias e problemas de consistência. O programa da UC inclui a estrutura não normalizada, as formas de normalização e a respetiva notação (\cite{apresentacao}, p. 7). Os apontamentos específicos desta matéria ainda não foram disponibilizados para esta versão.
+\subsection{Processo de normalização}
+A seguinte estrutura provisória serve para registar a análise, e não constitui uma demonstração de que o modelo já se encontra normalizado.
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}p{3cm}Y@{}}
+\toprule
+\textbf{Etapa proposta} & \textbf{Evidência a apresentar} \\\midrule
+Estrutura inicial & Relações iniciais, chaves candidatas e dependências funcionais. \\
+1.ª forma normal & Análise da atomicidade dos valores e dos grupos repetidos. \\
+2.ª forma normal & Análise de dependências parciais em relação às chaves candidatas. \\
+3.ª forma normal & Análise das dependências transitivas e das restantes condições da 3FN. \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Completar cada etapa com os exemplos e as regras ensinadas pela formadora. Mostrar as relações antes e depois das alterações, fundamentar as decomposições e verificar a preservação da informação.}
+\subsection{Validação do modelo}
+A validação proposta utilizará dados fictícios, sem recorrer a dados pessoais reais. Os testes seguintes ainda não foram executados; destinam-se a verificar se o modelo responde aos requisitos.
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+\textbf{Teste} & \textbf{Resultado esperado} & \textbf{Estado} \\\midrule
+T01 & Um cliente pode ter vários alugueres distintos. & Pendente \\
+T02 & Um aluguer não referencia um cliente inexistente. & Pendente \\
+T03 & Não são permitidos alugueres incompatíveis para o mesmo veículo. & Pendente \\
+T04 & É possível consultar o histórico de cada veículo. & Pendente \\
+T05 & As datas e chaves respeitam as regras definidas. & Pendente \\
+\bottomrule
+\end{tabularx}\par
+\pendente{Registar dados de teste, resultados obtidos e alterações decorrentes da validação. Caso não exista implementação, efetuar a verificação através de exemplos de tuplos e do esquema.}
+\clearpage
+\section{Planeamento, decisões e limitações}
+\subsection{Estimativa de esforço}
+A tabela seguinte é um plano inicial de trabalho autónomo, não a carga horária oficial da UC. Os valores serão ajustados ao progresso real.
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}Ylr@{}}
+\toprule
+\textbf{Fase} & \textbf{Dependência} & \textbf{Horas} \\\midrule
+Levantamento de requisitos e regras & Enunciado & 3 \\
+Entidades, atributos e associações & Requisitos & 4 \\
+Diagrama EA & Análise concetual & 4 \\
+Modelo relacional & Diagrama EA & 3 \\
+Normalização e validação & Modelo lógico & 4 \\
+Relatório e preparação da defesa & Todas as fases & 4 \\\midrule
+\textbf{Total estimado} & & \textbf{22} \\
+\bottomrule
+\end{tabularx}\par
+\subsection{Registo de decisões}
+\par\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+\textbf{ID} & \textbf{Decisão ou hipótese} & \textbf{Justificação / estado} \\\midrule
+D01 & Focar a frota, clientes e alugueres. & Âmbito do enunciado. \\
+D02 & Utilizar a notação de Chen. & Exemplos dos apontamentos. \\
+D03 & Representar Aluguer como entidade. & Hipótese a validar. \\
+\bottomrule
+\end{tabularx}\par
+\subsection{Limitações}
+O projeto parte de um cenário académico e de um enunciado resumido. As regras de funcionamento propostas necessitam de validação. Os materiais específicos sobre mapeamento e normalização ainda estão em falta. A escolha de um SGBD e a implementação de uma aplicação não fazem parte do âmbito inicial.
+\section{Conclusão}
+Nesta fase foi delimitado o problema e preparado o roteiro de modelação. A avaliação da solução ficará dependente da conclusão do diagrama EA, do esquema relacional, da normalização e da verificação dos requisitos.
+\pendente{Na versão final, substituir este texto por uma síntese dos resultados, dos objetivos atingidos, das dificuldades e das opções justificadas.}
+\clearpage
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Referências bibliográficas}
+\bibitem{enunciado} IEFP -- Centro de Emprego e Formação Profissional de Vila Nova de Gaia. \textit{Trabalho Prático -- Modelar Base de Dados Relacionais}. Enunciado, tema T06, pp. 1--2.
+\bibitem{apresentacao} Guimarães, Ana Paula Gomes de Sousa Pinto. \textit{Modelar Base de Dados Relacionais -- Apresentação}. Apontamentos da UC, 9 páginas.
+\bibitem{intro} \textit{BD -- Introdução}. Material de apoio da UC, 39 páginas.
+\bibitem{relacional} \textit{BD -- Modelo Relacional}. Material de apoio da UC, 16 páginas.
+\bibitem{er} \textit{BD -- Diagrama ER}. Material de apoio da UC, 42 páginas.
+\end{thebibliography}
+\end{document}
