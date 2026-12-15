@@ -1,0 +1,33 @@
+@startuml
+' T06 — Modelo relacional preliminar (notação pé de galinha)
+left to right direction
+hide circle
+skinparam linetype ortho
+entity "CLIENTE" as Cliente {
+  * id_cliente : inteiro <<PK>>
+  --
+  nome : texto
+  nif : texto
+  telefone : texto
+  email : texto
+}
+entity "ALUGUER" as Aluguer {
+  * id_aluguer : inteiro <<PK>>
+  --
+  * id_cliente : inteiro <<FK>>
+  * id_veiculo : inteiro <<FK>>
+  * data_inicio : data/hora
+  * data_fim_prevista : data/hora
+  data_devolucao_real : data/hora
+  valor_acordado : decimal
+}
+entity "VEÍCULO" as Veiculo {
+  * id_veiculo : inteiro <<PK>>
+  --
+  * matricula : texto
+  marca : texto
+  modelo : texto
+}
+Cliente ||--o{ Aluguer : realiza
+Aluguer }o--|| Veiculo : utiliza
+@enduml
