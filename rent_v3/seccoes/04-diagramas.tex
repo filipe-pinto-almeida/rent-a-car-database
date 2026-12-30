@@ -1,0 +1,26 @@
+% !TeX root = ../T06-EA.tex
+% Para atualizar os desenhos, exporta as quatro vistas do Draw.io para um PDF.
+% Guarda esse ficheiro em diagramas/T06-EA.pdf e mantém a mesma ordem.
+
+% \newgeometry começa uma página com margens reduzidas.
+% landscape roda as folhas. A margem original regressa com \restoregeometry.
+\newgeometry{margin=7mm,noheadfoot}
+\begin{landscape}
+    \centering
+    \setlength{\parskip}{0pt}
+
+    % A primeira figura já tem título próprio. Numeramos a secção do índice
+    % com \refstepcounter e \numberline, sem imprimir um segundo título.
+    \refstepcounter{section}
+    \addcontentsline{toc}{section}{\protect\numberline{\thesection}Diagramas do modelo E-A}
+
+    % Cada chamada usa o número da folha no PDF, uma etiqueta única e um título.
+    \vista{1}{geral}{Visão geral do modelo E-A}
+    \clearpage
+    \vista{2}{contratos}{Reservas, contratos e pagamentos}
+    \clearpage
+    \vista{3}{frota}{Frota e manutenção}
+    \clearpage
+    \vista{4}{seguro}{Coberturas opcionais e sinistros}
+\end{landscape}
+\restoregeometry

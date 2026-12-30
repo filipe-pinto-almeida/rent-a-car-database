@@ -1,0 +1,49 @@
+% !TeX program = pdflatex
+% FICHEIRO PRINCIPAL. Abrir este ficheiro e compilar duas vezes com pdfLaTeX.
+% A primeira passagem recolhe os títulos e as páginas. A segunda atualiza o índice.
+% O símbolo % inicia um comentário. O texto a seguir não aparece no PDF.
+
+% A classe article fornece as secções e o índice. O papel é A4 e o corpo é de 11 pt.
+\documentclass[11pt,a4paper]{article}
+
+% 1. DADOS DO TRABALHO
+% \newcommand dá um nome a um texto. Muda o texto entre as últimas chavetas.
+% As alterações refletem-se na capa, no cabeçalho, no rodapé e nos dados do PDF.
+\newcommand{\tema}{Aluguer de automóveis}
+\newcommand{\codigoTema}{T06}
+\newcommand{\unidade}{UC00602}
+\newcommand{\nomeUnidade}{Modelar Bases de Dados Relacionais}
+\newcommand{\curso}{CET em Tecnologias e Programação de Sistemas de Informação}
+\newcommand{\instituicao}{ISLA Gaia}
+\newcommand{\anoLetivo}{2026--2027}
+\newcommand{\entrega}{11 de janeiro de 2027}
+\newcommand{\formadora}{Ana Paula Gomes de Sousa Pinto Guimarães}
+\newcommand{\autorUm}{Filipe Manuel Pinto Almeida}
+\newcommand{\autorDois}{Vasco Correia}
+
+% 2. APRESENTAÇÃO
+% \input lê o conteúdo de outro ficheiro neste ponto. A extensão .tex é opcional.
+% O estilo inclui os pacotes, as cores e os comandos explicados um a um.
+\input{formato/estilo}
+
+% 3. RELATÓRIO
+% Entre \begin{document} e \end{document} fica tudo o que aparece no PDF.
+% Para alterar um capítulo, abre o ficheiro correspondente na pasta seccoes.
+% Cada capítulo começa numa folha nova. Não é preciso numerá-lo à mão.
+\begin{document}
+
+\color{tinta}       % Cor normal do texto.
+\raggedright        % Alinha à esquerda, sem esticar os espaços entre palavras.
+\raggedbottom       % Mantém o espaço entre parágrafos em páginas mais curtas.
+
+\input{formato/capa}
+\input{seccoes/00-resumo}
+\input{seccoes/01-funcionamento}
+\input{seccoes/02-entidades}
+\input{seccoes/03-associacoes}
+\input{seccoes/04-diagramas}
+\input{seccoes/05-caso}
+\input{seccoes/06-verificacao}
+\input{seccoes/07-conclusao}
+
+\end{document}

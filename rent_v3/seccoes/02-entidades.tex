@@ -1,0 +1,58 @@
+% !TeX root = ../T06-EA.tex
+% \pageref{nome} mostra a página da vista com essa etiqueta no ficheiro 04.
+% \textit marca o nome de uma associação em itálico.
+% Para acrescentar uma entidade, copia um dos parágrafos e revê os diagramas.
+
+\clearpage
+\section{Entidades e atributos}
+
+\abertura{O modelo distingue dez entidades. Cada uma tem um identificador próprio. Os
+    diagramas das páginas \pageref{contratos} a \pageref{seguro} mostram os atributos e
+    as respetivas ligações.}
+
+\subsection*{Cliente, pedido e contrato}
+
+\textbf{Cliente.} Pessoa que reserva ou assina o contrato. O nome completo, o endereço
+eletrónico e o telefone permitem tratar do pedido. Duas pessoas com o mesmo nome
+conservam identificadores diferentes.
+
+\textbf{Reserva.} Pedido de uma categoria para um intervalo previsto. O estado permite
+distinguir uma reserva confirmada de uma reserva cancelada ou expirada.
+
+\textbf{Aluguer.} Contrato com um titular e uma única viatura. Guarda a tarifa
+diária, o prazo de devolução e os instantes reais de levantamento e de devolução.
+A hora da assinatura pertence à associação \textit{Assina}.
+
+\textbf{Pagamento.} Tentativa de pagamento com montante, meio, estado e instante de
+registo. Uma tentativa recusada conserva o seu histórico sem diminuir a dívida.
+
+\subsection*{Frota e utilização}
+
+\textbf{Categoria de veículo.} Grupo comercial que reúne automóveis comparáveis. A
+designação Económico, por exemplo, permite confirmar um pedido antes de escolher um
+carro.
+
+\textbf{Veículo.} Automóvel individual da frota. A matrícula é única. A marca, o modelo,
+a quilometragem inicial e o estado descrevem o veículo ao longo da sua vida na empresa.
+
+\textbf{Manutenção.} Intervenção planeada ou realizada sobre uma viatura. O tipo, o
+estado e o período de intervenção permitem distinguir uma revisão prevista de uma
+reparação já concluída.
+
+\subsection*{Proteção e ocorrências}
+
+\textbf{Seguradora.} Empresa identificada pelo seu número e nome. Pode garantir uma
+cobertura ou receber uma comunicação de sinistro.
+
+\textbf{Cobertura opcional.} Proteção disponível no catálogo. O nome, a descrição, o
+tipo, o preço diário de referência e a franquia de base descrevem a oferta comercial.
+
+\textbf{Sinistro.} Ocorrência com instante, local, tipo e descrição. A estimativa de
+danos pode ainda ser desconhecida. Conta-se uma ocorrência por viatura alugada. Os danos
+no parque, fora do aluguer, ficam fora do âmbito.
+
+\destaque
+    {Onde ficam as leituras?}
+    {O mesmo veículo pode ser alugado várias vezes, com leituras diferentes em
+     cada ocasião. A associação \textit{Utiliza} conserva os quilómetros e o
+     combustível à saída e à entrada de cada aluguer.}

@@ -1,0 +1,88 @@
+% !TeX root = ../T06-EA.tex
+% Cada \associacao tem três argumentos em linhas separadas.
+% 1. O nome da associação. 2. Os participantes e os seus limites. 3. A regra.
+% Os dois valores indicam o mínimo e o máximo, lidos junto de cada entidade.
+% Se mudares um limite aqui, atualiza também o Draw.io e exporta de novo o PDF.
+
+\clearpage
+\section{Associações e cardinalidades}
+
+\abertura{Em cada associação, o par junto da entidade indica os limites de participação
+    de cada elemento dessa entidade. O zero exprime uma participação facultativa [3, pp.
+    28–31].}
+
+% O grupo limita a mudança de tamanho aos parágrafos seguintes.
+\begingroup
+\fontsize{11}{14}\selectfont
+\setlength{\parskip}{8pt}
+
+\associacao
+    {Efetua}
+    {Cliente (0,N) · Reserva (1,1)}
+    {Cada reserva tem um titular. Um cliente pode fazer várias reservas ao longo do
+     tempo.}
+
+\associacao
+    {Solicita}
+    {Reserva (1,1) · Categoria de veículo (0,N)}
+    {Cada pedido refere uma categoria. Uma categoria nova pode ainda não ter pedidos.}
+
+\associacao
+    {Classifica}
+    {Categoria de veículo (0,N) · Veículo (1,1)}
+    {Cada veículo pertence a uma categoria. A empresa pode criar a categoria antes de
+     receber as viaturas.}
+
+\associacao
+    {Assina}
+    {Cliente (0,N) · Aluguer (1,1)}
+    {Cada contrato tem um titular. A associação regista o instante da assinatura.}
+
+\associacao
+    {Dá origem a}
+    {Reserva (0,1) · Aluguer (0,1)}
+    {Uma reserva pode ficar sem contrato. Um contrato celebrado ao balcão pode dispensar
+     a reserva. Quando existe conversão, cada parte intervém uma única vez.}
+
+\associacao
+    {Utiliza}
+    {Aluguer (1,1) · Veículo (0,N)}
+    {Cada aluguer utiliza uma única viatura. A mesma viatura pode ainda não ter
+     sido alugada ou já ter servido vários contratos em períodos diferentes.}
+
+\associacao
+    {É submetido a}
+    {Veículo (0,N) · Manutenção (1,1)}
+    {Cada intervenção diz respeito a uma viatura. Uma viatura nova pode não ter
+     histórico de oficina.}
+
+\associacao
+    {Tem}
+    {Aluguer (0,N) · Pagamento (1,1)}
+    {Cada tentativa de pagamento refere um contrato. Este pode estar por pagar ou ter
+     várias parcelas.}
+
+\associacao
+    {Regista}
+    {Aluguer (0,N) · Sinistro (1,1)}
+    {Um aluguer pode decorrer sem incidentes ou registar vários. Cada sinistro
+     pertence a um único aluguer, que identifica a viatura envolvida.}
+
+\associacao
+    {Notifica}
+    {Sinistro (0,N) · Seguradora (0,N)}
+    {Um sinistro pode ser comunicado a várias seguradoras. Cada comunicação tem data e
+     hora, estado e um número de processo quando disponível.}
+
+\associacao
+    {Subscreve}
+    {Aluguer (0,N) · Cobertura opcional (0,N) · Seguradora (0,N)}
+    {Esta associação ternária reúne o contrato, a proteção escolhida e a empresa que a
+     assegura. Regista o momento da adesão, o prémio e a franquia acordados.}
+
+\endgroup
+
+\destaque
+    {Regra adicional.}
+    {No mesmo contrato, cada cobertura pode ter uma única seguradora. As três
+     cardinalidades (0,N), por si só, deixam esta condição por especificar.}

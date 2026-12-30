@@ -1,0 +1,136 @@
+% !TeX root = ../T06-EA.tex
+% O texto do relatório está na pasta seccoes. Este ficheiro só trata do aspeto.
+% Se quiseres mudar a cor de todos os títulos, edita "azul" na secção 2.
+
+% 1. PACOTES
+% Cada \usepackage ativa um conjunto de comandos.
+\usepackage[utf8]{inputenc}   % Permite escrever diretamente os acentos e o euro.
+\usepackage[T1]{fontenc}      % Usa letras acentuadas na codificação da fonte.
+\usepackage{lmodern}          % Latin Modern, fornecida com as distribuições de TeX.
+\usepackage{geometry}         % Margens da folha.
+\usepackage{xcolor}           % Cores do texto e do fundo.
+\usepackage{graphicx}         % Logótipos e páginas dos diagramas em PDF.
+\usepackage{tikz}             % Pequeno exemplo de Chen e cronologia do caso.
+\usepackage{fancyhdr}         % Cabeçalhos e rodapés.
+\usepackage{titlesec}         % Tamanho e espaçamento dos títulos.
+\usepackage{pdflscape}        % Orientação horizontal só nas páginas dos diagramas.
+\usepackage{hyperref}         % Ligações do índice, marcadores e propriedades do PDF.
+
+% \renewcommand modifica uma definição existente.
+% \sfdefault seleciona a variante sem serifa de Latin Modern.
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\contentsname}{Índice}
+
+% 2. CORES E MARGENS
+% \definecolor associa um nome a um código hexadecimal de seis algarismos.
+\definecolor{azul}{HTML}{163449}
+\definecolor{verde}{HTML}{006C68}
+\definecolor{ouro}{HTML}{FFE078}
+\definecolor{tinta}{HTML}{182F40}
+\definecolor{cinza}{HTML}{496477}
+\definecolor{menta}{HTML}{E4F4EF}
+
+% As medidas usam milímetros (mm) ou pontos tipográficos (pt).
+\geometry{
+    left=20mm, right=20mm,
+    top=23mm, bottom=22mm,
+    headheight=20pt, headsep=7mm, footskip=11mm
+}
+
+% \setlength fixa uma distância. Não há avanço na primeira linha.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% \hypersetup define o título, a autoria e a navegação no leitor de PDF.
+\hypersetup{
+    pdftitle={\codigoTema{} | \tema},
+    pdfauthor={\autorUm{} e \autorDois},
+    pdfsubject={Modelo Entidade--Associação},
+    colorlinks=true,
+    linkcolor=verde,
+    bookmarksopen=true,
+    bookmarksdepth=2,
+    pdfdisplaydoctitle=true
+}
+
+% 3. CABEÇALHO, RODAPÉ E TÍTULOS
+% L e R indicam os lados esquerdo e direito. \fancyhf{} limpa os campos anteriores.
+% \quad cria um espaço horizontal e \thepage escreve o número da página.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\bfseries\color{verde}\unidade\quad / \quad\codigoTema}
+\fancyhead[R]{\small\color{cinza}Modelo Entidade--Associação}
+\fancyfoot[L]{\footnotesize\color{cinza}\autorUm\qquad\autorDois}
+\fancyfoot[R]{\small\bfseries\color{verde}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% \titleformat recebe o nível, o estilo, a numeração e a distância ao título.
+% \bfseries põe o texto a negrito. \fontsize{tamanho}{entrelinha} escolhe a medida.
+% \selectfont aplica a medida. \thesection fornece o número automático.
+\titleformat{\section}
+    {\color{azul}\bfseries\fontsize{23}{27}\selectfont}
+    {\color{verde}\thesection}{0.55em}{}
+
+\titleformat{\subsection}
+    {\color{verde}\bfseries\large}
+    {}{0pt}{}
+
+% \titlespacing* recebe o nível, o recuo, o espaço anterior e o espaço seguinte.
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+\titlespacing*{\subsection}{0pt}{9pt}{2pt}
+\setcounter{tocdepth}{1}  % O índice impresso inclui só os títulos principais.
+
+% 4. COMANDOS DO RELATÓRIO
+% [1] significa um argumento. Dentro da definição, #1 representa esse argumento.
+% \par termina um parágrafo. As chavetas interiores limitam as alterações de estilo.
+% Exemplo de uso no início de um capítulo
+% \abertura{A empresa gere clientes, contratos e automóveis.}
+\newcommand{\abertura}[1]{%
+    {\color{cinza}\fontsize{12}{15}\selectfont #1\par}
+}
+
+% \destaque{título curto}{explicação} cria a caixa de síntese no fim de uma secção.
+% \begingroup e \endgroup limitam a alteração da margem interior a esta caixa.
+% \parbox recebe a largura útil. Subtraem-se as duas margens de \colorbox.
+% O % imediatamente após uma chaveta impede um espaço extra antes do conteúdo.
+\newcommand{\destaque}[2]{%
+    \par\smallskip
+    \begingroup
+    \setlength{\fboxsep}{9pt}
+    \colorbox{menta}{%
+        \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+            \raggedright\small
+            \textcolor{verde}{\textbf{#1}}\enspace #2%
+        }%
+    }%
+    \par
+    \endgroup
+}
+
+% \associacao{verbo}{participantes e limites}{regra em português}
+% #1 é o texto do losango, #2 identifica os participantes, #3 explica a regra.
+% \noindent evita o recuo. \\* inicia uma linha sem separar a regra do nome.
+\newcommand{\associacao}[3]{%
+    \par\noindent
+    \textcolor{verde}{\textbf{#1}}\enspace
+    \textcolor{azul}{\textbf{#2}}\\*
+    #3\par
+}
+
+% \vista{página do PDF dos diagramas}{etiqueta interna}{título do marcador}
+% A etiqueta permite referir a página pelo nome, por exemplo \pageref{frota}.
+% \phantomsection fixa o destino da ligação. \label dá um nome a esse destino.
+% \addcontentsline regista o título na navegação. \thispagestyle oculta o rodapé.
+% keepaspectratio mantém as proporções mesmo que o PDF exportado mude de tamanho.
+\newcommand{\vista}[3]{%
+    \thispagestyle{empty}
+    \phantomsection
+    \label{#2}
+    \addcontentsline{toc}{subsection}{#3}
+    \includegraphics[
+        page=#1,
+        width=\linewidth,
+        height=193mm,
+        keepaspectratio
+    ]{diagramas/T06-EA.pdf}\par
+}

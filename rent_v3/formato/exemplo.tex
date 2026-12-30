@@ -1,0 +1,32 @@
+% !TeX root = ../T06-EA.tex
+% Exemplo da primeira página de texto. Cada unidade do desenho vale 1 mm.
+% (x,y) mede a distância horizontal e vertical a partir da origem.
+% \draw traça linhas e figuras. \node coloca o texto num ponto.
+% O ponto e vírgula termina cada instrução de desenho do TikZ.
+\begin{center}
+    \begin{tikzpicture}[x=1mm,y=1mm]
+        % Desenha a ligação primeiro, para ficar atrás das formas preenchidas.
+        \draw[azul,thick] (20,0) -- (134,0);
+
+        % Os retângulos identificam entidades e o losango representa a associação.
+        \draw[azul,thick,fill=ouro] (2,-6) rectangle (38,6);
+        \draw[azul,thick,fill=ouro] (116,-6) rectangle (152,6);
+        \draw[verde,thick,fill=menta]
+            (57,0) -- (77,10) -- (97,0) -- (77,-10) -- cycle;
+
+        % Cada par de números lê-se junto da entidade mais próxima.
+        \node[text=azul,font=\bfseries] at (20,0) {CLIENTE};
+        \node[text=azul,font=\bfseries] at (134,0) {RESERVA};
+        \node[text=verde,font=\bfseries\small] at (77,0) {EFETUA};
+        \node[text=azul,font=\bfseries\small] at (47,4) {(0,N)};
+        \node[text=azul,font=\bfseries\small] at (107,4) {(1,1)};
+
+        % As elipses são atributos. \underline sublinha o identificador.
+        % Em texto, escreve-se \_ para imprimir o traço inferior.
+        \draw[cinza] (20,6) -- (20,14) (134,6) -- (134,14);
+        \draw[cinza] (20,19) ellipse (17 and 5);
+        \draw[cinza] (134,19) ellipse (17 and 5);
+        \node[font=\small] at (20,19) {\underline{id\_cliente}};
+        \node[font=\small] at (134,19) {\underline{id\_reserva}};
+    \end{tikzpicture}
+\end{center}

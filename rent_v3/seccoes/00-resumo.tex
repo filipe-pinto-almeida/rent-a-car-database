@@ -1,0 +1,40 @@
+% !TeX root = ../T06-EA.tex
+% \section* escreve um título sem número. O índice é gerado no fim desta página.
+% \abertura destaca a primeira ideia. O aspeto está em formato/estilo.tex.
+
+\section*{Da reserva à devolução}
+
+\abertura{Uma cliente reserva um carro da categoria Económico. No balcão, recebe
+    um Renault Clio. Durante o aluguer, um impacto danifica o para-brisas.
+    Como se identifica o carro e a seguradora a contactar?}
+
+O tema T06 propõe a gestão da frota, dos clientes e dos alugueres de uma empresa
+de aluguer de automóveis [1]. O modelo distingue o pedido da cliente do contrato
+celebrado no levantamento. Na reserva basta indicar a categoria pretendida.
+
+Adota-se uma regra simples. \textbf{Cada aluguer utiliza um único veículo.}
+A matrícula identifica o automóvel e o contrato permite saber quem o utilizou,
+durante que período e em que condições. Os sinistros desse período ficam
+ligados ao aluguer.
+
+\subsection*{Como ler o diagrama Entidade–Associação}
+
+% O pequeno desenho está isolado para ser fácil de editar.
+
+\input{formato/exemplo}
+
+Os retângulos representam entidades, o losango representa a associação e as elipses
+representam atributos. O sublinhado identifica o atributo que permite distinguir cada
+ocorrência da entidade. A figura mostra apenas os dois identificadores [3].
+
+\textbf{Junto de Cliente, (0,N)} indica que uma pessoa pode estar registada antes da
+primeira reserva e pode voltar a reservar. \textbf{Junto de Reserva, (1,1)} indica que
+cada reserva tem exatamente um titular. O primeiro valor representa o mínimo e o
+segundo, o máximo.
+
+\medskip % Deixa um pequeno intervalo antes do índice.
+% O LaTeX lê o índice da compilação anterior. Não edites os números à mão.
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup

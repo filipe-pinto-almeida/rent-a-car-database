@@ -1,0 +1,53 @@
+% !TeX root = ../T06-EA.tex
+% A capa usa os nomes definidos no ficheiro principal.
+% Os dois ficheiros de imagem provêm da apresentação da formadora, página 1.
+% A largura é ajustada em LaTeX e as proporções do original são preservadas.
+
+\thispagestyle{empty} % Oculta os números e cabeçalhos apenas nesta folha.
+\pdfbookmark[0]{\tema}{capa} % Cria o primeiro marcador no leitor de PDF.
+
+% A identificação do IEFP surge sobre o fundo branco do documento.
+\includegraphics[width=152mm]{imagens/iefp.jpeg}
+
+\vfill % Distribui verticalmente o espaço que sobra na página.
+
+% Uma minipage mantém o título e o subtítulo juntos no mesmo bloco.
+% \fboxsep define a margem interna. \linewidth representa a largura de texto.
+\begingroup
+\setlength{\fboxsep}{13mm}
+\colorbox{azul}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+        \color{ouro}\bfseries
+        \codigoTema\quad / \quad TRABALHO PRÁTICO\quad / \quad\unidade\par
+
+        \vspace{13mm} % Distância entre a identificação do tema e o título.
+        {\color{white}\fontsize{33}{39}\selectfont \tema\par}
+
+        \vspace{5mm}
+        % \mdseries volta à espessura normal. \large aumenta ligeiramente a letra.
+        {\mdseries\large\color{white}Modelo Entidade--Associação e regras de negócio\par}
+    \end{minipage}%
+}
+\endgroup
+
+\vfill
+
+% As chavetas limitam as mudanças de cor e tamanho a cada grupo de texto.
+{\small\bfseries\color{verde}AUTORES\par}
+{\large\bfseries\color{azul}\autorUm\qquad\autorDois\par}
+
+\vspace{5mm}
+\curso\par
+\textbf{\unidade}\enspace \nomeUnidade\par
+\textbf{Formadora}\enspace \formadora\par
+
+\vspace{5mm}
+% \hfill empurra a data para a direita da mesma linha.
+{\small\bfseries\color{verde}\instituicao\enspace / \enspace\anoLetivo\hfill\entrega\par}
+
+\vfill
+
+% Uma única imagem conserva a ordem dos três logótipos de financiamento.
+% O agrupamento limita a centralização a esta imagem.
+{\centering\includegraphics[width=128mm]{imagens/financiamento.png}\par}
+\clearpage % Termina a capa antes de começar o resumo.
