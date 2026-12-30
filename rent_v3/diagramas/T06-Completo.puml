@@ -1,0 +1,205 @@
+@startchen
+' UC00602 · T06 · Aluguer de automóveis
+' Modelo E-A com todos os atributos
+' Os valores entre parênteses indicam o mínimo e o máximo de participações da entidade.
+' (0,N) é facultativo e repetível. (0,1) admite até uma participação. (1,1) exige uma.
+
+left to right direction
+title T06   /   Modelo E-A com todos os atributos
+caption Cada aluguer utiliza uma viatura. Cada cobertura subscrita nesse aluguer tem uma só seguradora.
+
+' Estilo comum a todas as vistas. Este bloco é autónomo e pode ser alterado.
+skinparam shadowing false
+skinparam nodesep 20
+skinparam ranksep 37
+<style>
+root {
+  FontColor #163449
+  BackgroundColor #FFFFFF
+}
+title {
+  FontSize 16
+  FontColor #163449
+  FontStyle bold
+  LineColor transparent
+}
+caption {
+  FontSize 14
+  FontColor #36586B
+  LineColor transparent
+}
+.entidade {
+  BackgroundColor #FFE078
+  LineColor #163449
+  LineThickness 1.5
+  FontColor #163449
+  FontStyle bold
+}
+.associacao {
+  BackgroundColor #E4F4EF
+  LineColor #006C68
+  LineThickness 1.5
+  FontColor #006C68
+  FontStyle bold
+}
+arrow {
+  LineColor #425E70
+  FontColor #163449
+  FontSize 14
+  FontStyle bold
+}
+</style>
+
+' ENTIDADES
+' Cada bloco entity é um retângulo. <<key>> sublinha o identificador.
+
+entity CLIENTE <<entidade>> {
+  id_cliente <<key>>
+  nome_completo
+  email
+  telefone
+}
+
+entity RESERVA <<entidade>> {
+  id_reserva <<key>>
+  inicio_previsto
+  fim_previsto
+  estado
+}
+
+entity ALUGUER <<entidade>> {
+  id_aluguer <<key>>
+  limite_devolucao
+  tarifa_diaria
+  levantamento
+  devolucao
+}
+
+entity "CATEGORIA DE VEÍCULO" as CATEGORIA <<entidade>> {
+  id_categoria <<key>>
+  nome_categoria
+}
+
+entity "VEÍCULO" as VEICULO <<entidade>> {
+  id_veiculo <<key>>
+  matricula
+  marca
+  modelo
+  km_inicial
+  estado
+}
+
+entity "MANUTENÇÃO" as MANUTENCAO <<entidade>> {
+  id_manutencao <<key>>
+  inicio
+  fim
+  tipo
+  estado
+}
+
+entity PAGAMENTO <<entidade>> {
+  id_pagamento <<key>>
+  montante
+  meio
+  estado
+  registo
+}
+
+entity "COBERTURA OPCIONAL" as COBERTURA <<entidade>> {
+  id_cobertura <<key>>
+  nome
+  descricao
+  tipo
+  preco_diario_base
+  franquia_base
+}
+
+entity SEGURADORA <<entidade>> {
+  id_seguradora <<key>>
+  nome
+}
+
+entity SINISTRO <<entidade>> {
+  id_sinistro <<key>>
+  ocorrencia
+  local
+  tipo
+  descricao
+  danos_estimados
+}
+
+' ASSOCIAÇÕES E CARDINALIDADES
+' Cada bloco relationship é um losango. Os seus atributos pertencem à ligação.
+
+relationship EFETUA <<associacao>> {
+}
+CLIENTE -(0,N)- EFETUA
+EFETUA -(1,1)- RESERVA
+
+relationship "DÁ ORIGEM A" as DA_ORIGEM <<associacao>> {
+}
+RESERVA -(0,1)- DA_ORIGEM
+DA_ORIGEM -(0,1)- ALUGUER
+
+relationship ASSINA <<associacao>> {
+  assinatura
+}
+CLIENTE -(0,N)- ASSINA
+ASSINA -(1,1)- ALUGUER
+
+relationship SOLICITA <<associacao>> {
+}
+RESERVA -(1,1)- SOLICITA
+SOLICITA -(0,N)- CATEGORIA
+
+relationship CLASSIFICA <<associacao>> {
+}
+CATEGORIA -(0,N)- CLASSIFICA
+CLASSIFICA -(1,1)- VEICULO
+
+' Um único veículo por aluguer. As leituras de km e combustível pertencem a UTILIZA.
+relationship UTILIZA <<associacao>> {
+  km_saida
+  km_entrada
+  comb_saida
+  comb_entrada
+}
+ALUGUER -(1,1)- UTILIZA
+UTILIZA -(0,N)- VEICULO
+
+relationship TEM <<associacao>> {
+}
+ALUGUER -(0,N)- TEM
+TEM -(1,1)- PAGAMENTO
+
+relationship "É SUBMETIDO A" as SUBMETIDO <<associacao>> {
+}
+VEICULO -(0,N)- SUBMETIDO
+SUBMETIDO -(1,1)- MANUTENCAO
+
+' Só se registam aqui sinistros ocorridos durante o aluguer.
+relationship REGISTA <<associacao>> {
+}
+ALUGUER -(0,N)- REGISTA
+REGISTA -(1,1)- SINISTRO
+
+' A comunicação à seguradora pode ocorrer depois da devolução.
+relationship NOTIFICA <<associacao>> {
+  notificacao
+  numero_processo
+  estado
+}
+SINISTRO -(0,N)- NOTIFICA
+NOTIFICA -(0,N)- SEGURADORA
+
+' Associação ternária. No máximo uma seguradora por par (aluguer, cobertura).
+relationship SUBSCREVE <<associacao>> {
+  premio_aplicado
+  franquia_aplicada
+  adesao
+}
+ALUGUER -(0,N)- SUBSCREVE
+SUBSCREVE -(0,N)- COBERTURA
+SUBSCREVE -(0,N)- SEGURADORA
+
+@endchen
