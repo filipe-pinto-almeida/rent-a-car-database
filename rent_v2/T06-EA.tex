@@ -1,0 +1,266 @@
+% !TeX program = xelatex
+% Compilar duas vezes com XeLaTeX, a partir da raiz do projeto.
+\RequirePackage{fix-cm}
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{geometry,graphicx,tikz,fancyhdr,pdflscape}
+\usepackage[unicode,colorlinks=true,linkcolor=teal,urlcolor=teal,bookmarksopen=true]{hyperref}
+\geometry{left=20mm,right=20mm,top=23mm,bottom=22mm,headheight=22pt,headsep=7mm,footskip=11mm}
+\setmainfont[Path=fontes/,BoldFont=IBMPlexSans_700Bold.ttf,ItalicFont=IBMPlexSans_400Regular_Italic.ttf,BoldItalicFont=IBMPlexSans_700Bold_Italic.ttf]{IBMPlexSans_400Regular.ttf}
+\setmonofont[Scale=0.93]{Latin Modern Mono}
+\definecolor{navy}{HTML}{163449}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{gold}{HTML}{FFE078}
+\definecolor{ink}{HTML}{182F40}
+\definecolor{mute}{HTML}{496477}
+\definecolor{pale}{HTML}{F0F6F7}
+\definecolor{mint}{HTML}{E4F4EF}
+\definecolor{line}{HTML}{CCDDE4}
+\hypersetup{pdftitle={T06 | Base de dados para uma empresa de aluguer de automóveis},pdfauthor={Filipe Manuel Pinto Almeida e Vasco Correia},pdfsubject={UC00602 | Entidades, atributos, associações e cardinalidades},pdfdisplaydoctitle=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{teal}\fontsize{9}{11}\selectfont\bfseries UC00602\quad / \quad T06}
+\fancyhead[R]{\color{mute}\fontsize{9}{11}\selectfont BASES DE DADOS RELACIONAIS}
+\fancyfoot[L]{\color{mute}\fontsize{9}{11}\selectfont Filipe Almeida\qquad Vasco Correia}
+\fancyfoot[R]{\color{teal}\fontsize{10}{12}\selectfont\bfseries \thepage}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\newcommand{\id}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\tbold}[1]{\leavevmode{\bfseries\color{teal}#1}}
+\newcommand{\pageof}[4]{\clearpage\phantomsection\label{#1}\pdfbookmark[1]{#2. #4}{bm#1}%
+{\color{teal}\bfseries\fontsize{10}{12}\selectfont #2\enspace /\enspace #3\par}
+{\color{navy}\fontsize{24}{27}\selectfont\bfseries #4\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\vspace{6pt}{\color{teal}\bfseries\fontsize{14}{17}\selectfont #1\par}\nopagebreak}
+\newcommand{\lead}[1]{{\color{mute}\fontsize{12.2}{16.2}\selectfont #1\par}\vspace{3pt}}
+\newcommand{\note}[2]{\par\vspace{5pt}\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{mint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright\color{ink}\fontsize{10.5}{14}\selectfont\tbold{#1}\enspace #2}}\par\endgroup}
+\newcommand{\entry}[3]{\hyperref[#1]{\makebox[10mm][l]{\textbf{#2}}{\color{navy}#3}\hfill\bfseries\pageref*{#1}}\par}
+\newcommand{\plate}[3]{\clearpage\thispagestyle{empty}\phantomsection\label{#2}\pdfbookmark[2]{#3}{bm#2}\noindent\includegraphics[page=#1,width=280mm]{diagramas/T06-EA.pdf}\par}
+\newcommand{\figstart}{\newgeometry{margin=7mm,noheadfoot}\begin{landscape}\centering\setlength{\parskip}{0pt}}
+\newcommand{\figend}{\end{landscape}\restoregeometry}
+\newcommand{\fact}[2]{\par\textbf{\color{navy}#1}\enspace #2\par}
+\newcommand{\assoc}[3]{\par\textbf{\color{teal}#1}\enspace{\color{navy}\textbf{#2}}\par\nobreak\vspace{-4pt}#3\par}
+\begin{document}
+\color{ink}\raggedright\raggedbottom
+\thispagestyle{empty}\pdfbookmark[0]{T06 | Aluguer de automóveis}{inicio}
+% A linha temporal da capa usa os dados do contrato 17.
+\begin{tikzpicture}[remember picture,overlay,x=1mm,y=1mm,shift={(current page.south west)}]
+\fill[navy] (0,83) rectangle (210,297);
+\fill[gold] (20,268) rectangle (33,281);
+\node[text=navy,font=\bfseries\large] at (26.5,274.5) {T06};
+\node[anchor=west,text=white,font=\bfseries] at (37,274.5) {TRABALHO PRÁTICO\quad / \quad UC00602};
+\node[anchor=west,text=gold,font=\bfseries\fontsize{13}{16}\selectfont] at (19,234) {MODELO CONCEPTUAL};
+\node[anchor=west,text=white,font=\bfseries\fontsize{38}{44}\selectfont] at (18,214) {Aluguer de};
+\node[anchor=west,text=white,font=\bfseries\fontsize{38}{44}\selectfont] at (18,198) {automóveis};
+\node[anchor=west,text=white,font=\fontsize{13}{16}\selectfont] at (19,177) {Modelo Entidade–Associação e regras de negócio};
+\node[anchor=west,text=white,font=\bfseries\small] at (19,145) {CONTRATO 17\qquad / \qquad 72 HORAS};
+\draw[line width=3pt,gold] (22,120) -- (91.2,120);
+\draw[line width=3pt,mint] (91.2,120) -- (188,120);
+\foreach \x in {22,91.2,188}{\fill[white] (\x,120) circle (2.1);\fill[navy] (\x,120) circle (1.05);}
+\node[text=gold,font=\bfseries] at (56.6,128) {AA-01-AA};
+\node[text=mint,font=\bfseries] at (139.6,128) {BB-02-BB};
+\node[anchor=west,text=white,align=left,font=\small] at (19,108) {Levantamento\\02 jan. \enspace 09h00};
+\node[text=white,align=center,font=\small] at (91.2,108) {Troca de viatura\\03 jan. \enspace 15h00};
+\node[anchor=east,text=white,align=right,font=\small] at (191,108) {Devolução\\05 jan. \enspace 09h00};
+\node[anchor=west,text=teal,font=\bfseries\small] at (19,67) {AUTORES};
+\node[anchor=west,text=navy,font=\bfseries\large] at (19,58) {Filipe Manuel Pinto Almeida\qquad Vasco Correia};
+\draw[line] (20,49) -- (190,49);
+\node[anchor=west,text=ink,align=left,font=\fontsize{11}{16}\selectfont] at (19,34) {CET em Tecnologias e Programação de Sistemas de Informação\\UC00602 — Modelar Bases de Dados Relacionais\\Formadora \enspace Ana Paula Gomes de Sousa Pinto Guimarães};
+\node[anchor=west,text=teal,font=\bfseries\small] at (19,13) {ISLA GAIA\enspace /\enspace 2026–2027};
+\node[anchor=east,text=teal,font=\bfseries\small] at (191,13) {ENTREGA\enspace /\enspace 11 DE JANEIRO DE 2027};
+\end{tikzpicture}
+\null
+
+\fontsize{11.35}{14.7}\selectfont\setlength{\parskip}{6pt}
+\pageof{sum}{00}{SÍNTESE}{Um contrato, duas viaturas}
+\lead{Uma cliente chega ao balcão com o para-brisas danificado. Recebe outro carro e prossegue a viagem. Quando a seguradora perguntar qual foi o veículo envolvido, como pode a empresa responder?}
+
+O tema T06 propõe a gestão da frota, dos clientes e dos alugueres de uma empresa de aluguer de automóveis [1]. O caso da troca mostra por que razão é importante distinguir \textbf{o contrato} da \textbf{utilização de cada viatura}. Se apenas se conservasse a matrícula mais recente, o dano seria associado ao carro errado.
+
+A solução introduz a entidade \textbf{Atribuição}. Cada atribuição identifica uma viatura e delimita o período em que o cliente a utilizou. Uma troca encerra esse período e inicia o seguinte, mantendo o mesmo contrato.
+
+\topic{Como ler o diagrama Entidade–Associação}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\draw[navy,thick] (20,0)--(134,0);
+\draw[navy,thick,fill=gold] (2,-6) rectangle (38,6);
+\draw[navy,thick,fill=gold] (116,-6) rectangle (152,6);
+\draw[teal,thick,fill=mint] (57,0)--(77,10)--(97,0)--(77,-10)--cycle;
+\node[text=navy,font=\bfseries] at (20,0) {CLIENTE};
+\node[text=navy,font=\bfseries] at (134,0) {RESERVA};
+\node[text=teal,font=\bfseries\small] at (77,0) {EFETUA};
+\node[text=navy,font=\bfseries\small] at (47,4) {(0,N)};
+\node[text=navy,font=\bfseries\small] at (107,4) {(1,1)};
+\draw[mute] (20,6)--(20,14) (134,6)--(134,14);
+\draw[mute] (20,19) ellipse (17 and 5);
+\draw[mute] (134,19) ellipse (17 and 5);
+\node[font=\small] at (20,19) {\underline{id\_cliente}};
+\node[font=\small] at (134,19) {\underline{id\_reserva}};
+\end{tikzpicture}
+\end{center}
+Os retângulos representam entidades, o losango representa a associação e as elipses representam atributos. O sublinhado identifica o atributo que permite distinguir cada ocorrência da entidade. A figura mostra apenas os dois identificadores [3].
+
+\textbf{Junto de Cliente, (0,N)} indica que uma pessoa pode estar registada antes da primeira reserva e pode voltar a reservar. \textbf{Junto de Reserva, (1,1)} indica que cada reserva tem exatamente um titular. O primeiro valor representa o mínimo e o segundo, o máximo.
+
+\topic{Índice}
+\begingroup\setlength{\parskip}{3pt}
+\entry{req}{01}{Funcionamento da empresa e requisitos}
+\entry{ent}{02}{Entidades e atributos}
+\entry{rel}{03}{Associações e cardinalidades}
+\entry{geral}{04}{Diagrama geral e três vistas de detalhe}
+\entry{caso}{05}{Caso de estudo do contrato 17}
+\entry{val}{06}{Verificação das regras de negócio}
+\entry{fim}{07}{Planeamento, limites e conclusão}
+\endgroup
+
+\pageof{req}{01}{ANÁLISE}{Funcionamento da empresa}
+\lead{No balcão, a primeira pergunta é se há uma viatura para o período pedido. Na devolução, a empresa precisa de saber quem a utilizou, em que condições e que valor ficou por liquidar.}
+
+\topic{O que se promete ao cliente}
+A empresa aceita pedidos por categoria. Ao reservar um automóvel da categoria Económico, a cliente indica as datas e horas previstas de levantamento e de devolução. A empresa confirma que consegue disponibilizar uma viatura adequada durante todo o período. A matrícula é escolhida no levantamento.
+
+O pedido pode ser cancelado ou expirar. Também se admite que um cliente entre no balcão e celebre diretamente um contrato. Estas duas possibilidades justificam a existência de uma reserva e de um aluguer como conceitos distintos.
+
+\topic{Responsabilidades e informação necessária}
+\fact{Atendimento.}{Identificar o titular pelo seu número de cliente, confirmar o nome e assegurar que existe pelo menos um contacto. Um cliente pode ficar registado antes de pedir a primeira reserva.}
+
+\fact{Gestão da frota.}{Conhecer a categoria, a matrícula, a marca, o modelo e a situação de cada veículo. A consulta de disponibilidade deve considerar os períodos de utilização, as reservas confirmadas e as intervenções na oficina.}
+
+\fact{Entrega e devolução.}{Fixar a tarifa diária e o prazo acordado. Registar as leituras do conta-quilómetros e o nível de combustível sempre que uma viatura sai ou regressa. Uma substituição mantém a identificação do contrato.}
+
+\fact{Tesouraria.}{Distinguir cada tentativa de pagamento e reconhecer os montantes já recebidos. A tarifa e as condições das coberturas aceites no balcão mantêm-se mesmo que o catálogo se altere.}
+
+\fact{Gestão de sinistros.}{Identificar a viatura utilizada no momento do incidente, descrever os danos e acompanhar a comunicação com cada seguradora. O registo da ocorrência pode anteceder a atribuição de um número de processo.}
+
+\note{Âmbito adotado.}{Esta fase centra-se nas entidades, nos atributos e nas associações [2]. A equipa considera um único balcão, um titular por contrato e valores em euros. Reservas por categoria, trocas, pagamentos, manutenção, coberturas opcionais e sinistros permitem estudar situações concretas da atividade.}
+
+\pageof{ent}{02}{MODELO CONCEPTUAL}{Entidades e atributos}
+\lead{O modelo distingue onze entidades. Cada uma tem um identificador próprio. Os diagramas das páginas \pageref{contratos} a \pageref{seguro} mostram os atributos e as respetivas ligações.}
+
+\topic{Cliente, pedido e contrato}
+\fact{Cliente.}{Pessoa que reserva ou assina o contrato. O nome completo, o endereço eletrónico e o telefone permitem tratar do pedido. Duas pessoas com o mesmo nome conservam identificadores diferentes.}
+\fact{Reserva.}{Pedido de uma categoria para um intervalo previsto. O estado permite distinguir uma reserva confirmada de uma reserva cancelada ou expirada.}
+\fact{Aluguer.}{Acordo com o titular. A tarifa diária e o prazo de devolução mantêm-se durante uma troca. O momento da assinatura pertence à associação \textit{Assina}.}
+\fact{Pagamento.}{Tentativa de pagamento com montante, meio, estado e instante de registo. Uma tentativa recusada conserva o seu histórico sem diminuir a dívida.}
+
+\topic{Frota e utilização}
+\fact{Categoria de veículo.}{Grupo comercial que reúne automóveis comparáveis. A designação Económico, por exemplo, permite confirmar um pedido antes de escolher um carro.}
+\fact{Veículo.}{Automóvel individual da frota. A matrícula é única. A marca, o modelo, a quilometragem inicial e o estado descrevem o veículo ao longo da sua vida na empresa.}
+\fact{Atribuição.}{Período em que uma viatura está entregue ao titular de um contrato. Tem início, fim e leituras próprias de quilometragem e combustível. O fim e as leituras de entrada ficam por preencher até à devolução.}
+\fact{Manutenção.}{Intervenção planeada ou realizada sobre uma viatura. O tipo, o estado e o período de intervenção permitem distinguir uma revisão prevista de uma reparação já concluída.}
+
+\topic{Proteção e ocorrências}
+\fact{Seguradora.}{Empresa identificada pelo seu número e nome. Pode garantir uma cobertura ou receber uma comunicação de sinistro.}
+\fact{Cobertura opcional.}{Proteção disponível no catálogo. O nome, a descrição, o tipo, o preço diário de referência e a franquia de base descrevem a oferta comercial.}
+\fact{Sinistro.}{Ocorrência com instante, local, tipo e descrição. A estimativa de danos pode ainda ser desconhecida. Um sinistro existe mesmo que nenhuma seguradora tenha sido notificada.}
+
+\pageof{rel}{03}{MODELO CONCEPTUAL}{Associações e cardinalidades}
+\lead{Em cada associação, o par junto da entidade indica os limites de participação de cada elemento dessa entidade. O zero exprime uma participação facultativa [3, pp. 28–31].}
+
+\begingroup\fontsize{10.6}{13.5}\selectfont\setlength{\parskip}{6pt}
+\assoc{Efetua}{Cliente (0,N) · Reserva (1,1)}{Cada reserva tem um titular. Um cliente pode fazer várias reservas ao longo do tempo.}
+\assoc{Solicita}{Reserva (1,1) · Categoria de veículo (0,N)}{Cada pedido refere uma categoria. Uma categoria nova pode ainda não ter pedidos.}
+\assoc{Classifica}{Categoria de veículo (0,N) · Veículo (1,1)}{Cada veículo pertence a uma categoria. A empresa pode criar a categoria antes de receber as viaturas.}
+\assoc{Assina}{Cliente (0,N) · Aluguer (1,1)}{Cada contrato tem um titular. A associação regista o instante da assinatura.}
+\assoc{Dá origem a}{Reserva (0,1) · Aluguer (0,1)}{Uma reserva pode ficar sem contrato. Um contrato celebrado ao balcão pode dispensar a reserva. Quando existe conversão, cada parte intervém uma única vez.}
+\assoc{Inclui}{Aluguer (1,N) · Atribuição (1,1)}{O contrato começa com uma atribuição. Cada troca acrescenta outra ao mesmo contrato.}
+\assoc{Utiliza}{Atribuição (1,1) · Veículo (0,N)}{Cada atribuição identifica uma viatura. A mesma viatura pode servir vários contratos em períodos distintos.}
+\assoc{É submetido a}{Veículo (0,N) · Manutenção (1,1)}{Cada intervenção diz respeito a uma viatura. Uma viatura nova pode não ter histórico de oficina.}
+\assoc{Tem}{Aluguer (0,N) · Pagamento (1,1)}{Cada tentativa de pagamento refere um contrato. Este pode estar por pagar ou ter várias parcelas.}
+\assoc{Regista}{Atribuição (0,N) · Sinistro (1,1)}{Um período de utilização pode decorrer sem incidentes ou ter vários. Cada sinistro identifica a atribuição em vigor no momento da ocorrência.}
+\assoc{Notifica}{Sinistro (0,N) · Seguradora (0,N)}{Um sinistro pode ser comunicado a várias seguradoras. Cada comunicação tem data e hora, estado e um número de processo quando disponível.}
+\assoc{Subscreve}{Aluguer (0,N) · Cobertura opcional (0,N) · Seguradora (0,N)}{Esta associação ternária reúne o contrato, a proteção escolhida e a empresa que a assegura. Regista o momento da adesão, o prémio e a franquia acordados.}
+\endgroup
+\note{Regra adicional.}{No mesmo contrato, cada cobertura pode ter uma única seguradora. As três cardinalidades (0,N), por si só, deixam esta condição por especificar.}
+
+\figstart
+\plate{1}{geral}{04. Diagrama geral do modelo E-A}
+\plate{2}{contratos}{Reservas, contratos e pagamentos}
+\plate{3}{frota}{Atribuição de viaturas e manutenção}
+\plate{4}{seguro}{Coberturas opcionais e sinistros}
+\figend
+
+\pageof{caso}{05}{CASO DE ESTUDO}{Do levantamento à devolução}
+\lead{Inês Costa reservou um veículo da categoria Económico para três dias. Os dados e os acontecimentos deste exemplo são fictícios.}
+
+\topic{2 de janeiro de 2027 \enspace · \enspace Levantamento}
+Às 08h55, a reserva 41 dá origem ao contrato 17. Inês aceita uma tarifa de 40~€ por dia. Escolhe as coberturas Vidros, com a Seguradora A, e Pneus, com a Seguradora B. Os prémios acordados para todo o contrato são de 9~€ e 3~€, respetivamente.
+
+Às 09h00, a cliente levanta o Renault Clio \textbf{AA-01-AA}. A atribuição 71 começa com 42\,000 km e o depósito cheio. Inês paga 50~€ por cartão.
+
+\topic{3 de janeiro \enspace · \enspace Ocorrência e substituição}
+Às 14h15, em Gaia, um impacto danifica o para-brisas. O sinistro 61 fica ligado à atribuição 71. A estimativa inicial dos danos é de 180~€. A comunicação à Seguradora A é feita às 14h30. O processo A-061 fica em análise.
+
+Às 15h00, o Clio entra na oficina com 42\,146 km e 65\% de combustível. A atribuição 71 termina. Nesse mesmo instante começa a atribuição 72, com o Peugeot 208 \textbf{BB-02-BB}, 18\,300 km e 90\% de combustível. O contrato 17 mantém-se.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\fill[teal] (0,0) rectangle (65,10);
+\fill[navy] (65,0) rectangle (156,10);
+\node[text=white,font=\bfseries\small] at (32.5,5) {Clio \enspace · \enspace 30 horas};
+\node[text=white,font=\bfseries\small] at (110.5,5) {Peugeot \enspace · \enspace 42 horas};
+\node[anchor=west,font=\small,text=mute] at (0,-5) {02 jan. \enspace 09h00};
+\node[font=\bfseries\small,text=teal] at (65,-5) {03 jan. \enspace 15h00};
+\node[anchor=east,font=\small,text=mute] at (156,-5) {05 jan. \enspace 09h00};
+\end{tikzpicture}
+\end{center}
+
+\topic{5 de janeiro \enspace · \enspace Devolução e acerto}
+Uma tentativa de pagamento de 15~€ é recusada às 08h56. Às 09h00, Inês devolve o Peugeot com 18\,504 km e 90\% de combustível. A transferência de 82~€ é confirmada.
+
+O Clio percorreu 146 km e o Peugeot, 204 km. O total foi de \textbf{350 km}. Como a tarifa se aplica por cada período de 24 horas iniciado no contrato, as 72 horas correspondem a três dias. Arredondar a utilização de cada carro em separado acrescentaria um dia indevido.
+
+\note{Saldo final de 0~€.}{Os três dias custaram 120~€. As coberturas elevaram o valor a 132~€. A cliente pagou 50~€ e 82~€. A tentativa recusada e a estimativa dos danos ficam fora do cálculo.}
+
+\pageof{val}{06}{VERIFICAÇÃO DO MODELO}{Casos que põem o desenho à prova}
+\lead{As cardinalidades indicam quantas participações são possíveis. Para explicar quando uma participação é válida, é preciso considerar também o tempo e as condições do contrato.}
+
+\topic{Pode existir uma reserva sem aluguer?}
+Sim. Um cliente pode cancelar a reserva ou não comparecer. Por isso, junto de Reserva, a associação \textit{Dá origem a} admite um mínimo de zero. O máximo de um impede que a mesma reserva seja utilizada para celebrar dois contratos.
+
+Na situação inversa, Inês pode apresentar-se ao balcão e alugar diretamente uma viatura. É por essa razão que o par junto de Aluguer também é (0,1). Quando há reserva, o titular e a categoria acordados têm de ser respeitados.
+
+\topic{Qual era a viatura às 15h00?}
+Cada período inclui o instante de início e exclui o instante de fim. Às 14h59 a cliente ainda utilizava o Clio. Às 15h00 já utilizava o Peugeot. A hora da ocorrência, e não a da comunicação à seguradora, identifica o carro envolvido.
+
+O mesmo veículo não pode estar entregue a dois clientes ao mesmo tempo nem estar simultaneamente em utilização e na oficina. Num contrato em curso, o fim de uma atribuição coincide com o início da seguinte quando existe uma substituição.
+
+\topic{Há um carro livre das 09h00 às 18h00?}
+Num segundo cenário, em 8 de janeiro, os dois veículos da categoria Económico têm revisões marcadas. O Clio está na oficina das 09h00 às 12h00. O Peugeot está na oficina das 12h00 às 18h00. Em qualquer momento existe uma viatura livre.
+
+A empresa recusa o pedido para o dia inteiro. Nenhuma das duas viaturas pode cumprir sozinha as nove horas. A empresa admite uma troca imprevista por avaria, mas compromete-se a entregar um único veículo para todo o período previsto.
+
+\topic{Quem assegura a cobertura de vidros?}
+No contrato 17, a Seguradora A garante a cobertura de vidros. Noutro contrato, a Seguradora B pode garantir a mesma cobertura. É a combinação dos três participantes em \textit{Subscreve} que permite reconstituir o acordo.
+
+\note{Subscrição e notificação.}{Inês contratou duas coberturas. O dano no vidro justificou apenas uma comunicação. Uma cobertura contratada pode nunca dar origem a um sinistro, e uma participação pode envolver uma seguradora diferente das que garantem as opções.}
+
+\fontsize{11.15}{14.3}\selectfont
+\pageof{fim}{07}{AVALIAÇÃO FINAL}{Planeamento, limites e conclusão}
+\lead{O planeamento desta fase abrange a análise da empresa, o desenho do modelo E-A, a verificação de casos e a preparação da defesa.}
+
+\topic{Fases e dependências}
+\fact{Delimitação do problema \enspace · \enspace 2 horas-pessoa.}{Identificar o que o tema pede à empresa e separar essas necessidades das opções propostas pela equipa.}
+\fact{Análise dos requisitos \enspace · \enspace 3 horas-pessoa.}{Descrever o percurso de um cliente desde o pedido até à devolução. Distinguir as responsabilidades do atendimento, da gestão da frota e da tesouraria.}
+\fact{Modelação conceptual \enspace · \enspace 4 horas-pessoa.}{Partir das regras acordadas para identificar entidades, atributos e associações. Justificar a participação mínima e máxima em cada ligação.}
+\fact{Verificação por cenários \enspace · \enspace 2 horas-pessoa.}{Percorrer o desenho com os casos de cancelamento, troca, manutenção e sinistro. Rever as decisões que deixem alguma situação sem resposta.}
+\fact{Relatório e defesa \enspace · \enspace 3 horas-pessoa.}{Reunir os diagramas revistos, explicar as decisões e ensaiar o caso do contrato 17.}
+
+O esforço estimado para esta fase é de \textbf{14 horas-pessoa}. Uma hora de trabalho em simultâneo dos dois elementos representa duas horas-pessoa. A estimativa serve para planeamento.
+
+\topic{Limites da proposta}
+Considera-se um balcão e um titular por contrato. O modelo deixa de fora a entrega noutra estação, os condutores adicionais, as cauções e a faturação fiscal. A subscrição cobre apenas proteções opcionais. A identificação da seguradora de um seguro obrigatório cabe ao operador. Uma estimativa de danos não determina, por si só, quanto o cliente terá de pagar.
+
+\topic{Conclusão}
+A reserva indica o que o cliente pediu. O aluguer mantém o acordo que assinou. A atribuição mostra qual foi a viatura utilizada em cada momento. Esta distinção permite identificar o Clio como o veículo danificado, conservar as leituras dos dois automóveis e calcular uma única cobrança para os três dias.
+
+\topic{Referências}
+\begingroup\fontsize{9.9}{12.2}\selectfont\setlength{\parskip}{3pt}
+\fact{[1]}{CET em Tecnologias e Programação de Sistemas de Informação. \textit{Trabalho prático 1}. Enunciado, pp. 1–2. Tema T06, empresa de aluguer de carros.}
+\fact{[2]}{Guimarães, Ana Paula Gomes de Sousa Pinto. \textit{Modelar Base de Dados Relacionais. Apresentação}. Materiais da unidade curricular, pp. 2, 6–7 e 9.}
+\fact{[3]}{Guimarães, A. P. \textit{BD — Diagrama ER}. Materiais da unidade curricular, pp. 5–17, 21–24, 28–31 e 36.}
+\endgroup
+\end{document}
